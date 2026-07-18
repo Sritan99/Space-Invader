@@ -10,6 +10,7 @@ red_health=5
 yellow_health=5
 
 red_bullets=[]
+yellow_bullets=[]
 
 screen=pygame.display.set_mode((WIDTH,HEIGHT))
 
@@ -62,6 +63,8 @@ def red_move():
 
 
 font1=pygame.font.SysFont("Times New Roman",45)
+font2=pygame.font.SysFont("Times New Roman",70)
+
 
 clock=pygame.time.Clock()
 
@@ -69,6 +72,10 @@ while True:
     clock.tick(fps)
     for event in pygame.event.get():
         if event.type==pygame.KEYDOWN:
+            if event.key==pygame.K_SPACE:
+                bullet=pygame.Rect(yell_rec.x+65,yell_rec.y+28,10,5)
+                shot.play()
+                yellow_bullets.append(bullet)
             if event.key==pygame.K_SLASH:
                 bullet=pygame.Rect(red_rec.x-11,red_rec.y+28,10,5)
                 shot.play()
@@ -91,9 +98,36 @@ while True:
             grenade.play()
             red_bullets.remove(i)
             yellow_health-=1
+    for i in yellow_bullets:
+        pygame.draw.rect(screen,"yellow",i)
+        i.x+=8
+        if i.colliderect(red_rec):
+            grenade.play()
+            yellow_bullets.remove(i)
+            red_health-=1
+        
             
-            
+    if red_health>0 and yellow_health==0:
+        text3=font2.render("Red has won",False,"White")
+        screen.blit(text3,(340,310))
+        pygame.display.update()
+        pygame.time.wait(3500)
+        break
+    if red_health==0 and yellow_health>0:
+        text3=font2.render("Yellow has won",False,"White")
+        screen.blit(text3,(340,310))
+        pygame.display.update()
+        pygame.time.wait(3500)
+        break
+
+
+             
+   
     text1=font1.render(str(yellow_health),True,"White")
+
+    text2=font1.render(str(red_health),True,"White")
+    
+    screen.blit(text2,(950,30))
     screen.blit(text1,(50,30))
     pygame.display.update()
 
